@@ -2,14 +2,24 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: example-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
 spec:
   ingressClassName: nginx
   rules:
     - host: myservice.info
       http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /service2(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: myservice2
+                port:
+                  number: 8080
+          - path: /()(.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: myservice
